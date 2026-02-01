@@ -1,0 +1,31 @@
+// For documentation on devcontainer.json: https://containers.dev/implementors/json_reference/
+{
+    "name": "ClickHouse DevContainer",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "app",
+    "workspaceFolder": "/workspace",
+    "forwardPorts": [8123, 9000],
+    "portsAttributes": {
+        "8123": {
+            "label": "ClickHouse HTTP",
+            "onAutoForward": "notify"
+        },
+        "9000": {
+            "label": "ClickHouse Native",
+            "onAutoForward": "silent"
+        }
+    },
+    "postCreateCommand": "bash /workspace/.devcontainer/install-clickhouse.sh",
+    "containerEnv": {
+        "TMPDIR": "/tmp"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ultram4rine.sqltools-clickhouse-driver",
+                "tinybirdco.vscode-tinybird-support"
+            ]
+        }
+    },
+    "remoteUser": "vscode"
+}

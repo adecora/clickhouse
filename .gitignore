@@ -1,0 +1,3 @@
+# Ignore ClickHouse data directory contents but keep the folder structure
+data/*
+!data/.gitkeep

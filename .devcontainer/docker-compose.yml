@@ -1,0 +1,43 @@
+# Dev Container configuration for ClickHouse development
+
+name: clickhouse-devcontainer
+
+services:
+  # Main development container with workspace mounted
+  app:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu
+    volumes:
+      - ..:/workspace:cached
+    command: sleep infinity
+    depends_on:
+      clickhouse:
+        condition: service_started
+    networks:
+      - clickhouse-net
+    # Keep container running
+    stdin_open: true
+    tty: true
+
+  # ClickHouse database server
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    ports:
+      - "8123:8123"  # HTTP interface
+      - "9000:9000"  # Native protocol
+    volumes:
+      - ../data:/var/lib/clickhouse:cached
+    networks:
+      - clickhouse-net
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  clickhouse-net:
+    driver: bridge
